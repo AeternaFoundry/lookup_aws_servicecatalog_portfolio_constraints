@@ -7,6 +7,8 @@ Optional:
     - accept_language
     - product_id
     - region
+    - timeouts (block):
+        - read (optional)
 EOT
 
   type = map(object({
@@ -14,7 +16,17 @@ EOT
     accept_language = optional(string)
     product_id      = optional(string)
     region          = optional(string)
+    timeouts = optional(object({
+      read = optional(string)
+    }))
   }))
-  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.servicecatalog_portfolio_constraints_lookup : (
+        v.accept_language == null || (contains(["en", "jp", "zh"], v.accept_language))
+      )
+    ])
+    error_message = "must be one of: \"en\", \"jp\", \"zh\""
+  }
 }
 
